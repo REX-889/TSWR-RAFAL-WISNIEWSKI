@@ -25,10 +25,21 @@ class MMAController(Controller):
         # TODO: Implement procedure of choosing the best fitting model from self.models (by setting self.i)
         if self.prev_x is None or self.prev_u is None:
             return
+
         errors = []
         for model in self.models:
-            x_pred = self.prev_x + self.Tp * model.x_dot(self.prev_x, self.prev_u)
+            q = self.prev_x[:2]
+            q_dot = self.prev_x[2:]
+            M = model.M(self.prev_x)
+            C = model.C(self.prev_x)
+
+            q_ddot = np.linalg.inv(M) @ (self.prev_u - C @ q_dot)
+            q_next = q + self.Tp * q_dot + 0.5 * self.Tp ** 2 * q_ddot
+            q_dot_next = q_dot + self.Tp * q_ddot
+            x_pred = np.concatenate([q_next, q_dot_next])
+
             errors.append(np.linalg.norm(x - x_pred))
+
         self.i = int(np.argmin(errors))
 
     def calculate_control(self, x, q_r, q_r_dot, q_r_ddot):
@@ -39,7 +50,7 @@ class MMAController(Controller):
         v = q_r_ddot + self.Kd @ (q_r_dot - q_dot) + self.Kp @ (q_r - q)
         M = self.models[self.i].M(x)
         C = self.models[self.i].C(x)
-        u = M @ v[:, np.newaxis] + C @ q_dot[:, np.newaxis]
+        u = M @ v + C @ q_dot
         self.prev_x = x.copy()
-        self.prev_u = u.reshape(2).copy()
-        return u
+        self.prev_u = u.copy()
+        return u[:, np.newaxis]

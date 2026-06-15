@@ -10,7 +10,7 @@ from utils.simulation import simulate
 
 Tp = 0.01
 start = 0
-end = 3
+end = 10
 
 """
 Switch to FeedbackLinearizationController as soon as you implement it
