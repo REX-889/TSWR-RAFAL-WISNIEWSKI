@@ -33,8 +33,9 @@ class PlanarManipulator2DOFPyBullet:
         return x
 
     def set_control(self, u):
+        u = u.reshape(-1)
         for i in range(2):
-            self.client.setJointMotorControl2(0, i + 1, pybullet.TORQUE_CONTROL, **dict(force=u[i]))
+            self.client.setJointMotorControl2(0, i + 1, pybullet.TORQUE_CONTROL, force=float(u[i]))
 
     def simulation_step(self):
         if self.multimodel:

@@ -3,7 +3,6 @@ from copy import copy
 import numpy as np
 from scipy.integrate import odeint
 from manipulators.planar_2dof import PlanarManipulator2DOF
-from manipulators.planar_2dof_pybullet import PlanarManipulator2DOFPyBullet
 
 
 def simulate(mode, trajectory_generator, controller, Tp, T, multimodel=False):
@@ -16,6 +15,8 @@ def simulate(mode, trajectory_generator, controller, Tp, T, multimodel=False):
 
 
 def simulate_pybullet(trajectory_generator, controller, timesteps, multimodel):
+    from manipulators.planar_2dof_pybullet import PlanarManipulator2DOFPyBullet
+
     ctrl = []
     Q = []
     Q_d = []

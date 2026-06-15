@@ -18,6 +18,10 @@ class ESO:
     def update(self, q, u):
         self.states.append(copy(self.state))
         ### TODO implement ESO update
+        y = np.asarray(q).reshape(-1)
+        u = np.asarray(u).reshape(-1)
+        y_est = self.W @ self.state
+        self.state = self.state + self.Tp * (self.A @ self.state + self.B @ u + self.L @ (y - y_est))
 
     def get_state(self):
         return self.state
